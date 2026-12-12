@@ -343,7 +343,50 @@ pub struct Tokens {
 }
 
 impl Tokens {
+    fn from_cosmic(dark: bool) -> Self {
+        let live = craft::theme::cosmic_config::live_cosmic_tokens(Some(dark));
+        let c = &live.color;
+        let col = |r: craft::theme::Rgba| Color32::from_rgba_unmultiplied(r.0[0], r.0[1], r.0[2], r.0[3]);
+        let mut base = if dark { Self::dark_static() } else { Self::light_static() };
+        base.dark = dark;
+        base.title_bar = col(c.surface.chrome);
+        base.ribbon = col(c.surface.panel);
+        base.tab_strip = col(c.surface.chrome);
+        base.canvas = col(c.surface.canvas);
+        base.panel = col(c.surface.panel);
+        base.border = col(c.line.divider);
+        base.border_strong = col(c.line.border);
+        base.text = col(c.text.normal);
+        base.text_dim = col(c.text.muted);
+        base.text_disabled = col(c.text.disabled);
+        base.icon = col(c.text.normal);
+        base.hover = col(c.state.hover);
+        base.pressed = col(c.state.pressed);
+        base.checked = col(c.accent.soft);
+        base.accent = col(c.accent.solid);
+        base.nav = col(c.accent.strong);
+        base.accent_text = col(c.accent.text);
+        base.on_accent = col(c.text.on_accent);
+        base.input = col(c.surface.sunken);
+        base.input_border = col(c.line.control_edge);
+        base.group_label = col(c.text.muted);
+        base.status_bar = col(c.surface.chrome);
+        base.selection = col(c.state.text_selection);
+        base.menu = col(c.surface.raised);
+        base.balloon = col(c.surface.raised);
+        base.markup_area = col(c.surface.background);
+        base.markup_edge = col(c.line.divider);
+        base
+    }
+
     pub fn light() -> Self {
+        if craft::theme::cosmic_config::is_cosmic_unified() {
+            return Self::from_cosmic(false);
+        }
+        Self::light_static()
+    }
+
+    fn light_static() -> Self {
         Tokens {
             dark: false,
             title_bar: Color32::from_rgb(0xF0, 0xF0, 0xF0),
@@ -409,6 +452,13 @@ impl Tokens {
         }
     }
     pub fn dark() -> Self {
+        if craft::theme::cosmic_config::is_cosmic_unified() {
+            return Self::from_cosmic(true);
+        }
+        Self::dark_static()
+    }
+
+    fn dark_static() -> Self {
         Tokens {
             dark: true,
             title_bar: Color32::from_rgb(0x1F, 0x1F, 0x1F),
